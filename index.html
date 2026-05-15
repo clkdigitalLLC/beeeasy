@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BeeEasy Journal — the simple hive inspection app for beginner beekeepers. Track inspections, review history, and generate reports. Free on Android." />
+  <title>BeeEasy Journal – Simple Hive Inspection App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --honey: #E8960C;
+      --honey-dark: #C47D08;
+      --honey-light: #FBE8B0;
+      --amber: #F5A623;
+      --comb: #FDF3DC;
+      --dark: #1A1208;
+      --text: #2C1E08;
+      --muted: #7A6040;
+      --white: #FFFDF7;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--white);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(160deg, #1A1208 0%, #3D2A08 60%, #C47D08 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 24px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at 20% 50%, rgba(232,150,12,0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(245,166,35,0.1) 0%, transparent 40%);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(232,150,12,0.2);
+      border: 1px solid rgba(232,150,12,0.4);
+      color: var(--amber);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 100px;
+      margin-bottom: 28px;
+    }
+
+    .banner-img {
+      width: 100%;
+      max-width: 680px;
+      border-radius: 20px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+      margin-bottom: 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 6vw, 3.8rem);
+      color: var(--white);
+      line-height: 1.15;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero h1 em {
+      color: var(--amber);
+      font-style: italic;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: rgba(255,253,247,0.75);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+      font-weight: 300;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-primary {
+      background: var(--honey);
+      color: var(--dark);
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-weight: 500;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--amber);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: rgba(255,253,247,0.1);
+      color: var(--white);
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-weight: 400;
+      font-size: 1rem;
+      text-decoration: none;
+      border: 1px solid rgba(255,253,247,0.2);
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:hover { background: rgba(255,253,247,0.18); }
+
+    /* ── STATS BAR ── */
+    .stats {
+      background: var(--comb);
+      border-bottom: 1px solid rgba(232,150,12,0.2);
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem;
+      color: var(--honey-dark);
+      font-weight: 700;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      padding: 80px 24px;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--honey-dark);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      color: var(--text);
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* ── FEATURES ── */
+    #features {
+      background: var(--white);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .features-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 28px;
+    }
+
+    .feature-card {
+      background: var(--comb);
+      border: 1px solid rgba(232,150,12,0.15);
+      border-radius: 20px;
+      padding: 32px 28px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(196,125,8,0.12);
+    }
+
+    .feature-icon {
+      font-size: 2rem;
+      margin-bottom: 16px;
+    }
+
+    .feature-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .feature-card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* ── HIVE PROFILE SECTION ── */
+    .hive-profile {
+      background: linear-gradient(135deg, var(--dark) 0%, #3D2A08 100%);
+      color: var(--white);
+    }
+
+    .hive-profile-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+
+    .hive-profile .section-label { color: var(--amber); }
+    .hive-profile .section-title { color: var(--white); }
+    .hive-profile .section-sub { color: rgba(255,253,247,0.65); }
+
+    .profile-fields {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .profile-field {
+      background: rgba(255,253,247,0.06);
+      border: 1px solid rgba(232,150,12,0.25);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .profile-field-icon {
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .profile-field-text h4 {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--white);
+      margin-bottom: 3px;
+    }
+
+    .profile-field-text p {
+      font-size: 0.8rem;
+      color: rgba(255,253,247,0.5);
+      font-weight: 300;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .how-it-works {
+      background: var(--comb);
+    }
+
+    .how-inner {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .how-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 32px;
+    }
+
+    .step {
+      text-align: center;
+      padding: 32px 20px;
+    }
+
+    .step-number {
+      width: 52px;
+      height: 52px;
+      background: var(--honey);
+      color: var(--dark);
+      border-radius: 50%;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+
+    .step h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+    }
+
+    .step p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    /* ── PRO ── */
+    .pro-section {
+      background: var(--white);
+    }
+
+    .pro-inner {
+      max-width: 700px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .pro-card {
+      background: linear-gradient(135deg, #1A1208 0%, #3D2A08 100%);
+      border-radius: 28px;
+      padding: 52px 40px;
+      margin-top: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pro-card::before {
+      content: '🐝';
+      position: absolute;
+      font-size: 8rem;
+      opacity: 0.04;
+      right: -20px;
+      top: -20px;
+    }
+
+    .pro-price {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.5rem;
+      color: var(--amber);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .pro-price-sub {
+      font-size: 0.85rem;
+      color: rgba(255,253,247,0.5);
+      margin-bottom: 36px;
+      font-weight: 300;
+    }
+
+    .pro-features {
+      list-style: none;
+      margin-bottom: 40px;
+      text-align: left;
+      display: inline-block;
+    }
+
+    .pro-features li {
+      color: rgba(255,253,247,0.85);
+      font-size: 0.95rem;
+      padding: 8px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 300;
+    }
+
+    .pro-features li::before {
+      content: '✦';
+      color: var(--amber);
+      font-size: 0.7rem;
+      flex-shrink: 0;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark);
+      color: rgba(255,253,247,0.4);
+      text-align: center;
+      padding: 40px 24px;
+      font-size: 0.85rem;
+    }
+
+    footer a {
+      color: var(--amber);
+      text-decoration: none;
+    }
+
+    footer .footer-bee {
+      font-size: 2rem;
+      margin-bottom: 12px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .hive-profile-inner {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .stats { gap: 28px; }
+      .pro-card { padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">Free · Android App</div>
+    <img
+      src="bee_app_banner.jpg"
+      alt="BeeEasy Journal – Simple Hive Inspection Journal"
+      class="banner-img"
+    />
+    <h1>Hive inspections,<br>made <em>simple</em></h1>
+    <p>The easy-to-use journal app built for beginner beekeepers. Track every inspection, review your history, and keep your hives healthy — no complicated features, just the essentials.</p>
+    <div class="hero-buttons">
+      <a href="https://play.google.com/store/apps/details?id=com.clkdigital.beeeasyjournal" class="btn-primary">
+        📲 Download on Google Play
+      </a>
+      <a href="#features" class="btn-secondary">See features ↓</a>
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-value">🐝 Free</div>
+      <div class="stat-label">To Download</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">1–3</div>
+      <div class="stat-label">Hives Supported</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">$4.99</div>
+      <div class="stat-label">PRO — One Time</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">No</div>
+      <div class="stat-label">Subscription Ever</div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="features-header">
+      <div class="section-label">What it does</div>
+      <h2 class="section-title">Everything a new beekeeper<br>actually needs</h2>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <h3>Track Every Inspection</h3>
+        <p>Record queen sightings, brood, honey levels, temperament, population, feeding, and observations — all in a clean simple form.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🐝</div>
+        <h3>Hive Profile</h3>
+        <p>Name your hive, record your queen year, and select your bee type — Italian, Carniolan, Buckfast, and more. Profile data is saved with every inspection for a complete historical record.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📖</div>
+        <h3>Review Your History</h3>
+        <p>Browse all past inspections, edit entries, or delete mistakes. Your full inspection history is always at your fingertips.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Simple Reports</h3>
+        <p>Generate hive health reports by time period — this month, last 3 months, last 6 months, this year, or all time.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Your Data is Safe</h3>
+        <p>Back up your inspection history to your phone and restore it anytime — even after reinstalling the app.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">✏️</div>
+        <h3>Edit & Delete</h3>
+        <p>Made a mistake? Edit any past inspection or delete it entirely. Full control over your inspection history.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HIVE PROFILE SECTION -->
+  <section class="hive-profile">
+    <div class="hive-profile-inner">
+      <div>
+        <div class="section-label">Hive Profile</div>
+        <h2 class="section-title">Know your hive,<br>track your queen</h2>
+        <p class="section-sub">Every hive has a story. Set up a profile for each hive and that information travels with every inspection — so you always know what you're looking at, even years later.</p>
+      </div>
+      <div class="profile-fields">
+        <div class="profile-field">
+          <div class="profile-field-icon">🏷️</div>
+          <div class="profile-field-text">
+            <h4>Hive Name</h4>
+            <p>Give your hive a name — "North Wall", "Back Garden", anything that makes sense to you.</p>
+          </div>
+        </div>
+        <div class="profile-field">
+          <div class="profile-field-icon">👑</div>
+          <div class="profile-field-text">
+            <h4>Queen Year</h4>
+            <p>Record the year your queen was introduced. Track queen replacements over time in your history.</p>
+          </div>
+        </div>
+        <div class="profile-field">
+          <div class="profile-field-icon">🐝</div>
+          <div class="profile-field-text">
+            <h4>Bee Type</h4>
+            <p>Italian, Carniolan, Russian, Buckfast, Caucasian, Africanized, or Unknown — your choice.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-it-works">
+    <div class="how-inner">
+      <div class="how-header">
+        <div class="section-label">How it works</div>
+        <h2 class="section-title">Three steps to a healthier hive</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <h3>Open the app after your inspection</h3>
+          <p>No setup needed. Just download, open, and you're ready to log your first visit.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <h3>Fill in what you saw</h3>
+          <p>Queen present? Brood healthy? Honey stores good? Tap through the simple form — it takes just a minute.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <h3>Track patterns over time</h3>
+          <p>Review your history and reports to spot trends, catch problems early, and watch your colony thrive.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRO -->
+  <section class="pro-section">
+    <div class="pro-inner">
+      <div class="section-label" style="text-align:center">PRO Upgrade</div>
+      <h2 class="section-title">For the growing beekeeper</h2>
+      <p class="section-sub" style="margin:0 auto">The free version covers one hive perfectly. PRO unlocks everything you need as your apiary grows.</p>
+      <div class="pro-card">
+        <div class="pro-price">$4.99</div>
+        <div class="pro-price-sub">One-time purchase · No subscription, ever</div>
+        <ul class="pro-features">
+          <li>Up to 3 hives</li>
+          <li>Multi-hive inspection history</li>
+          <li>Multi-hive health reports</li>
+          <li>Hive profiles with queen year &amp; bee type</li>
+          <li>Share &amp; export reports (coming soon)</li>
+          <li>Dark mode (coming soon)</li>
+        </ul>
+        <a href="https://play.google.com/store/apps/details?id=com.clkdigital.beeeasyjournal" class="btn-primary" style="font-size:1.05rem; padding:16px 36px">
+          📲 Get PRO on Google Play
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-bee">🐝</div>
+    <strong style="color:rgba(255,253,247,0.7)">BeeEasy Journal</strong><br><br>
+    © 2025 CLK Digital Studio LLC ·
+    <a href="https://play.google.com/store/apps/details?id=com.clkdigital.beeeasyjournal">Google Play ↗</a>
+  </footer>
+
+</body>
+</html>
